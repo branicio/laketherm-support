@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How LakeTherm estimates water temperature</title>
+<meta name="description" content="How LakeTherm turns weather forecasts into lake water temperatures: the five steps, the methods and their publications, the data sources and the limits.">
+<link rel="icon" href="../app-icon.png">
+<link rel="stylesheet" href="../site.css">
+<style>article.doc h3{font-size:1.05rem;margin:20px 0 2px;color:var(--ink)}article.doc h2+h3{margin-top:10px}</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="../"><img src="../app-icon.png" alt="LakeTherm icon">LakeTherm</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="./" aria-current="page">Science</a>
+      <a href="../support/">Support</a>
+      <a href="../privacy/">Privacy</a>
+      <a href="../terms/">Terms</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="doc-head">
+    <h1>How LakeTherm estimates water temperature</h1>
+    <span class="date">The same story, methods and limits as the app (Settings, The science)</span>
+  </div>
+  <article class="doc">
+    <h2>From weather to the number on screen</h2>
+    <h3>1. Weather forecasts</h3>
+    <p>Each day starts with the NOAA global weather forecast at every lake: air temperature, sunlight, the heat radiated by the sky, and wind, for today and the week ahead.</p>
+    <h3>2. Weather corrected for each place</h3>
+    <p>The forecast weather is adjusted against long records of past weather, which removes offsets the forecast is known to have.</p>
+    <h3>3. A model trained on many lakes</h3>
+    <p>A neural network turns almost a year of past weather and the week ahead into the daily mean temperature of the top meter of water. It learned from lakes with measurements and carries what it learned to lakes without them.</p>
+    <h3>4. Sensors where they exist</h3>
+    <p>Where a sensor in the lake reported a complete recent day, its measurement pulls the estimate toward what was measured. Those lakes say Sensor-corrected. The others say Modeled.</p>
+    <h3>5. A range, then a check</h3>
+    <p>Each day gets a middle value and an 80% range, calibrated on earlier forecasts. Past forecasts are re-run from archived weather forecasts and scored against what sensors measured, including on lakes the model never saw. Those scores are the error figures in the app, and every new forecast is archived so that it can be scored the same way.</p>
+
+    <h2>For the curious</h2>
+    <h3>The network</h3>
+    <p>The model is an entity-aware long short-term memory network (EA-LSTM). It reads about 350 days of daily weather together with fixed traits of each lake: area, latitude, longitude and elevation (Kratzert and others 2019). Training one network across many monitored lakes, so that it can estimate lakes that have no measurements, follows Willard and others (2022).</p>
+    <h3>The weather</h3>
+    <p>Weather comes from the NOAA Global Ensemble Forecast System, version 12 (Guan and others 2022). LakeTherm uses the control run and the first perturbed member of the midnight UTC cycle, each corrected for its known offsets before it enters the network. Running the network on both members gives a middle value and a measure of spread.</p>
+    <h3>The sensor update</h3>
+    <p>Where a sensor reported a complete recent day, an ensemble Kalman update moves the estimate and its uncertainty toward the measurement, as in the near-term lake forecasts of Thomas and others (2020) and the stream temperature forecasts of Zwart and others (2023). Lakes with a long record of past measurements can also carry a small lake-specific correction learned from earlier years.</p>
+    <h3>The 80% range</h3>
+    <p>The width of the range is fitted on earlier forecasts and what was then measured: by forecast day, by how far the two weather members disagree, by season and by sensor status. It is updated as new outcomes come in. The approach builds on ensemble model output statistics (Gneiting and others 2005).</p>
+    <h3>Normal for the date</h3>
+    <p>The normal is the 1991 to 2020 average of the daily lake surface temperature reconstruction within 7 days of the date (Willard and others 2022).</p>
+    <h3>Scoring</h3>
+    <p>Past forecasts are re-run from archived weather forecasts and scored on held-out lakes, using only what was known at each issue time. Scores use proper scoring rules (Gneiting and Raftery 2007), and their uncertainty allows for repeated lakes and dates (Owen 2007). The app shows the resulting error figures on its accuracy page.</p>
+    <h3>Ice</h3>
+    <p>Ice is judged from the forecast range against published surface freezing and melting thresholds (Korver and others 2024). On lakes with long ice records, a probability of ice is fitted to past freeze and thaw dates from accumulated air temperature. The app shows Ice when ice is likely and a caution when it is possible, and it never says whether ice is safe.</p>
+
+    <h2>Publications</h2>
+    <ul>
+      <li>Kratzert and others (2019). Towards learning universal, regional, and local hydrological behaviors via machine learning applied to large-sample datasets. Hydrology and Earth System Sciences 23: 5089. <a href="https://doi.org/10.5194/hess-23-5089-2019" rel="noopener noreferrer">doi.org/10.5194/hess-23-5089-2019</a></li>
+      <li>Willard and others (2022). Daily surface temperatures for 185,549 lakes in the conterminous United States estimated using deep learning (1980-2020). Limnology and Oceanography Letters 7: 287. <a href="https://doi.org/10.1002/lol2.10249" rel="noopener noreferrer">doi.org/10.1002/lol2.10249</a></li>
+      <li>Guan and others (2022). GEFSv12 reforecast dataset for supporting subseasonal and hydrometeorological applications. Monthly Weather Review 150: 647. <a href="https://doi.org/10.1175/MWR-D-21-0245.1" rel="noopener noreferrer">doi.org/10.1175/MWR-D-21-0245.1</a></li>
+      <li>Thomas and others (2020). A near-term iterative forecasting system successfully predicts reservoir hydrodynamics and partitions uncertainty in real time. Water Resources Research 56: e2019WR026138. <a href="https://doi.org/10.1029/2019WR026138" rel="noopener noreferrer">doi.org/10.1029/2019WR026138</a></li>
+      <li>Zwart and others (2023). Near-term forecasts of stream temperature using deep learning and data assimilation in support of management decisions. Journal of the American Water Resources Association 59: 317. <a href="https://doi.org/10.1111/1752-1688.13093" rel="noopener noreferrer">doi.org/10.1111/1752-1688.13093</a></li>
+      <li>Gneiting and others (2005). Calibrated probabilistic forecasting using ensemble model output statistics and minimum CRPS estimation. Monthly Weather Review 133: 1098. <a href="https://doi.org/10.1175/MWR2904.1" rel="noopener noreferrer">doi.org/10.1175/MWR2904.1</a></li>
+      <li>Gneiting and Raftery (2007). Strictly proper scoring rules, prediction, and estimation. Journal of the American Statistical Association 102: 359. <a href="https://doi.org/10.1198/016214506000001437" rel="noopener noreferrer">doi.org/10.1198/016214506000001437</a></li>
+      <li>Owen (2007). The pigeonhole bootstrap. Annals of Applied Statistics 1: 386. <a href="https://doi.org/10.1214/07-AOAS122" rel="noopener noreferrer">doi.org/10.1214/07-AOAS122</a></li>
+      <li>Korver and others (2024). Surface water temperature observations and ice phenology estimations for 1.4 million lakes globally. Remote Sensing of Environment 308: 114164. <a href="https://doi.org/10.1016/j.rse.2024.114164" rel="noopener noreferrer">doi.org/10.1016/j.rse.2024.114164</a></li>
+    </ul>
+
+    <h2>Data sources</h2>
+    <h3><a href="https://www.ncei.noaa.gov/products/weather-climate-models/global-ensemble-forecast" rel="noopener noreferrer">NOAA weather forecasts</a></h3>
+    <p>The Global Ensemble Forecast System of NOAA supplies the weather at every lake: the forecast for the week ahead and, from earlier runs, the past weather the model reads.</p>
+    <h3><a href="https://waterdata.usgs.gov" rel="noopener noreferrer">USGS sensors</a></h3>
+    <p>Continuous water temperature sensors of the U.S. Geological Survey, with a few university and NOAA buoys, correct the estimate where they report and are used to score the forecasts.</p>
+    <h3><a href="https://doi.org/10.5066/P9CEMS0M" rel="noopener noreferrer">Public lake temperature dataset</a></h3>
+    <p>Daily surface temperatures for 185,549 US lakes from 1980 to 2020, published by the USGS with Willard and others (2022). LakeTherm uses it to train the model and to compute the normal for the date.</p>
+    <h3>Phase windows</h3>
+    <p>State agency, university extension and peer-reviewed sources. In the app, each phase of the Temperature guide links to the source it rests on.</p>
+
+    <h2>Limits</h2>
+    <h3>Estimates, not measurements</h3>
+    <p>Every temperature in LakeTherm is an estimate. A sensor-corrected value is an estimate that recent measurements have adjusted. The 80% range shows how far off a day can be, and about 1 day in 5 falls outside it.</p>
+    <h3>One number for a whole lake</h3>
+    <p>LakeTherm reports the daily mean of the top meter at one reference point. Coves, inflows and shallow flats can differ, the afternoon surface can be warmer than the daily mean, and in summer deeper water is often much colder.</p>
+    <h3>No statement on ice</h3>
+    <p>When ice is likely, the app shows the word Ice and no number. LakeTherm says nothing about ice thickness or safety.</p>
+    <h3>No bite or catch score</h3>
+    <p>LakeTherm reports the water temperature and what published sources associate with it. A temperature window cannot tell you whether fish will bite, and the app never scores it.</p>
+    <h3>Phases are windows, not events</h3>
+    <p>A phase describes the water, not what the fish in your lake are doing. Sources disagree at the edges, and the Temperature guide in the app shows each source.</p>
+
+    <div class="callout" style="margin-top:30px">
+      Questions about the method, or a lake that looks wrong: <a href="mailto:braniapps@gmail.com?subject=LakeTherm">braniapps@gmail.com</a>. The <a href="../support/">support page</a> answers common questions.
+    </div>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <nav class="foot-links" aria-label="Footer">
+      <a href="../">LakeTherm</a>
+      <a href="../support/">Support</a>
+      <a href="../privacy/">Privacy Policy</a>
+      <a href="../terms/">Terms of Use</a>
+      <a href="mailto:braniapps@gmail.com?subject=LakeTherm">Contact</a>
+    </nav>
+    <span>© 2026 LakeTherm</span>
+  </div>
+</footer>
+
+</body>
+</html>

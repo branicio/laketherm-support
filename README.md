@@ -8,6 +8,7 @@ Privacy policy and support website for the LakeTherm iPhone app. Static pages in
 | Support (support URL) | `support/index.html` | `https://branicio.github.io/laketherm-support/support/` |
 | Privacy policy | `privacy/index.html` | `https://branicio.github.io/laketherm-support/privacy/` |
 | Terms of use | `terms/index.html` | `https://branicio.github.io/laketherm-support/terms/` |
+| How LakeTherm estimates water temperature | `science/index.html` | `https://branicio.github.io/laketherm-support/science/` |
 
 The terms page points to the Apple Standard End User License Agreement. `site.css` holds the design tokens.
 
